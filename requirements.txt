@@ -1,16 +1,14 @@
 # Week 1 (Django 6 core, DRF, JWT, GraphQL, gRPC, PostgreSQL driver, Redis, tests)
 # Week 2 (scikit-learn, numpy, FastMCP) -- week2.txt already includes week1.txt
--r requirements/week2.txt
+# Week 3 (LangGraph + PostgreSQL checkpoints, Web3.py, Solidity compiler) -- week3.txt already includes week2.txt
+-r requirements/week3.txt
 
-# Weeks 3-4 (kept from the starter template; NOT used yet, not yet verified with Django 6)
+# Week 4 (kept from the starter template; NOT used yet, not yet verified with Django 6)
 channels>=4.1.0
 channels-redis>=4.2.0
 pandas>=2.2.3
-langgraph>=0.2.35
 langchain-core>=0.3.10
 pydantic>=2.9.2
-web3>=7.3.0
-py-solc-x>=2.0.3
 streamlit>=1.39.0
 plotly>=5.24.1
 requests>=2.32.3

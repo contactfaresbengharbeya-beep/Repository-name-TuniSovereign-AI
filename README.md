@@ -192,6 +192,22 @@ python -m pytest backend -q                                                 # We
 The anomaly tool needs at least 48 hours of telemetry per position; the default simulator run produces 24. Use
 `python -m simulator.tunisian_simulator --mode grpc --hours 96` to create more.
 
+## ⛓️ Track 5 — Tunihara-MedGuard · Week 3: LangGraph agent and blockchain audit trail
+
+Full explanation: [`docs/WEEK3_LANGGRAPH_BLOCKCHAIN_GUIDE.md`](docs/WEEK3_LANGGRAPH_BLOCKCHAIN_GUIDE.md) · results: `docs/WEEK3_COMPLETION_REPORT.md`.
+Synthetic data only, local only (no public network, no real funds, no real CNAM data).
+
+* **LangGraph agent** (`agent/medguard_agent.py`): analyze → select tool → execute → interpret → answer, calling the Week 2 tools/skills **as the logged-in user** (Week 1 scoping applies). No language model: every number in an answer comes from a tool result.
+* **Memory**: conversations are checkpointed in the project's PostgreSQL, isolated per user (`agent/medguard_checkpoint.py`). The raw question is never stored.
+* **Audit trail**: `contracts/MedGuardAuditTrail.sol` + Web3.py (`contracts/audit_chain.py`) store only a hash of each redistribution recommendation; the full record stays in PostgreSQL (`backend/tunisovereign_core/audit.py`).
+
+```powershell
+pip install -r requirements/week3.txt
+python manage.py ask_medguard --username <user> "What is the stock of metformin in Kasserine?" --show-steps
+python manage.py deploy_audit_contract         # optional: deploy to a LOCAL node from WEB3_RPC_URL (see the guide)
+python -m pytest backend -q                    # Week 1 + Week 2 + Week 3 tests (the blockchain tests use an in-process test chain)
+```
+
 ## 🚀 Quickstart Guide
 
 ### Option A: Containerized Stack with Docker Compose
