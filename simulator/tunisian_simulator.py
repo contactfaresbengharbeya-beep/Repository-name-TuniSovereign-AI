@@ -83,16 +83,24 @@ def generate_telemetry_batch(
     secret_key: str = None,
     nodes: list = None,
     inject_anomalies: bool = True,
+    anomaly_plan: dict = None,
 ) -> list:
     """Return signed packet dicts (proto field names + ground-truth columns), sorted by timestamp.
 
     ``start`` defaults to (now floored to the hour) - ``hours`` so that no packet lies in the future.
     Packets are signed only when ``secret_key`` is given.
+
+    ``anomaly_plan`` (Week 2, optional) replaces the default schedule. Format:
+    ``{node_code: (kind, first_hour, last_hour_exclusive)}``. Extra kind ``UNEXPECTED_DEPLETION`` makes stock
+    disappear without matching dispensing (what a data error or a loss could look like).
     """
     nodes = nodes if nodes is not None else seed_data.build_nodes()
     if start is None:
         start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) - timedelta(hours=hours)
-    plan = _anomaly_plan(nodes, hours) if inject_anomalies else {}
+    if anomaly_plan is not None:
+        plan = anomaly_plan
+    else:
+        plan = _anomaly_plan(nodes, hours) if inject_anomalies else {}
     packets = []
 
     for node in nodes:
@@ -119,6 +127,8 @@ def generate_telemetry_batch(
                 stock += max(0.0, node["initial_stock"] - stock)  # replenish to target cover
             dispensed = min(dispensed, stock)
             stock -= dispensed
+            if anomalous and kind == "UNEXPECTED_DEPLETION":
+                stock -= min(node["daily_demand"] * 0.25, stock)  # stock lost without any dispensing
             history.append(dispensed)
             window = history[-24:]
             rate = sum(window) * 24.0 / len(window)

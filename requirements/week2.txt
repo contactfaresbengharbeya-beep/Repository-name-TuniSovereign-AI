@@ -1,0 +1,5 @@
+# Week 2 = everything from Week 1 + machine learning and the MCP server (Python 3.12+).
+-r week1.txt
+scikit-learn>=1.5.2,<2   # IsolationForest + precision/recall/F1 metrics
+numpy>=1.26.4,<3
+mcp>=1.1,<2              # FastMCP API (mcp.server.fastmcp). mcp 2.x renamed FastMCP to MCPServer, so it is NOT used here.

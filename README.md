@@ -168,6 +168,30 @@ HMAC-SHA256 packet signing proves packet integrity/authenticity — it is **not*
 `GRPC_TLS_CERT_FILE`/`GRPC_TLS_KEY_FILE` (and `GRPC_TLS_CA_FILE` for the simulator) for TLS; without them gRPC is plaintext
 and must stay on a trusted network. Secrets come only from environment variables; never commit `.env`.
 
+## 🤖 Track 5 — Tunihara-MedGuard · Week 2: machine learning, MCP server and skills
+
+Full explanation: [`docs/WEEK2_ML_MCP_GUIDE.md`](docs/WEEK2_ML_MCP_GUIDE.md) · results: `docs/WEEK2_COMPLETION_REPORT.md` · skills: [`agent/skills/MEDGUARD_SKILLS.md`](agent/skills/MEDGUARD_SKILLS.md).
+Still **synthetic data only**; anomalies are warnings for human review, forecasts are estimates, never facts.
+**The evaluation metrics are NOT proof of real-world or real-CNAM performance**: we grade the detector on anomalies we injected ourselves, so the numbers are optimistic by construction (details in the guide, §5).
+**The MCP server is stdio-only**: it runs as one account, so never expose it over HTTP/SSE without request-level authentication.
+
+* **Anomaly detection** (`backend/tunisovereign_core/ml/anomaly_detection.py`): IsolationForest + a stock-balance rule, with explanations and scores.
+* **Shortage forecasting** (`ml/forecasting.py`): rolling average + optional trend, days until depletion, risk level, stated assumptions.
+* **Evaluation** (`ml/evaluation.py`): chronological split, precision / recall / F1 / confusion matrix on labelled synthetic data.
+* **MCP server** (`mcp_server/`): 5 FastMCP tools that respect the Week 1 roles and facility scoping.
+* **3 skills** (`agent/skills/medguard_skills.py`): shortage forecasting, anomaly detection, prescription validation.
+
+```powershell
+pip install -r requirements/week2.txt                  # Week 1 + scikit-learn, numpy, mcp (<2: FastMCP API)
+python -m backend.tunisovereign_core.ml.evaluation --days 14 --seed 42      # print the evaluation report
+python manage.py mcp_token --username agent_service --minutes 60            # token the MCP server runs as (max 240 min)
+$env:MEDGUARD_MCP_TOKEN = "<token>"
+python -m mcp_server.tunisovereign_mcp                                      # start the MCP server (stdio)
+python -m pytest backend -q                                                 # Week 1 regression + Week 2 tests
+```
+The anomaly tool needs at least 48 hours of telemetry per position; the default simulator run produces 24. Use
+`python -m simulator.tunisian_simulator --mode grpc --hours 96` to create more.
+
 ## 🚀 Quickstart Guide
 
 ### Option A: Containerized Stack with Docker Compose
